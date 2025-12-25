@@ -1,16 +1,38 @@
+// routes/postRoutes.js
 const express = require("express");
 const router = express.Router();
-const { createPost, getPosts, getPost, upvotePost, downvotePost } = require("../controllers/postController.js");
+const {
+  createPost,
+  getPosts,
+  getPost,
+  likePost,
+  deletePost,
+  updatePost,
+  getUnapprovedPosts,
+  approvePost,
+  rejectPost,
+  getMyPosts // <-- 1. Import new function
+} = require("../controllers/postController.js");
+
 const auth = require("../middleware/authMiddleware.js");
-const upload = require("../middleware/uploadMiddleware.js"); // <-- 1. IMPORT UPLOAD
+const admin = require("../middleware/adminMiddleware.js");
 
-// --- 2. ADD 'upload' MIDDLEWARE HERE ---
-router.post("/", auth, upload, createPost); // Multer parses the form data
-// ---------------------------------------
-
+// ✅ PUBLIC ROUTES
 router.get("/", getPosts);
+
+// ✅ ADMIN ROUTES (must come before /:id)
+router.get("/admin/unapproved", auth, admin, getUnapprovedPosts);
+router.put("/admin/:id/approve", auth, admin, approvePost);
+router.put("/admin/:id/reject", auth, admin, rejectPost);
+
+// ✅ USER ROUTES
+router.get("/my-posts", auth, getMyPosts); // <-- 2. ADD NEW ROUTE
+router.post("/", auth, createPost);
+router.post("/:id/like", auth, likePost);
+router.put("/:id", auth, updatePost);
+router.delete("/:id", auth, deletePost);
+
+// ✅ SPECIFIC POST (must come last)
 router.get("/:id", getPost);
-router.post("/:id/upvote", auth, upvotePost);
-router.post("/:id/downvote", auth, downvotePost);
 
 module.exports = router;
